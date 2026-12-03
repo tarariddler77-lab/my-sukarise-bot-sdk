@@ -40,9 +40,9 @@ FLUXUS_DATA (путь к файлу данных, если он не долже�
 Токен в файл не вписывайте: это пароль бота.
 """
 
+from __future__ import annotations
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
-from __future__ import annotations
 
 import asyncio
 import getpass
