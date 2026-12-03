@@ -195,8 +195,6 @@ REACTIONS: tuple[Reaction, ...] = ("heart", "clap", "wink", "wave", "thumbs")
 # --------------------------------------------------------------------------------------
 
 NEW_GREETINGS = (
-
-NEW_GREETINGS = (
     "خوش اومدی {name} ✨ امیدوارم اینجا بهت خوش بگذره!",
     "{name} عزیز، ورودت مبارک! 🖤",
     "به جمع ما خوش اومدی {name} 🌙",
@@ -209,7 +207,6 @@ BACK_GREETINGS = (
 
 OWNER_GREETINGS = (
     "صاحب خونه رسید! خوش اومدی {name} 👑",
-)
 )
 MENTION_REPLIES = (
     "Звали? Я тут. Команды: !help",
