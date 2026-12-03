@@ -1911,7 +1911,7 @@ class FluxusBot(Bot):
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    token = os.environ.get("SUKARISEBOT_TOKEN", "srbot_2d5ba10e3c4a25d8c8220ce3f0fe326864cf58ed00ad3fb7971323b4ab2db9dc").strip()
+    token = os.environ.get("SUKARISEBOT_TOKEN", "srbot_6c8e212d758ab98d488b8ae1f78fe94ffa857db5777637eca5905db7e6766072").strip()
     if not token and sys.stdin.isatty():
         token = getpass.getpass("Токен бота (srbot_..., ввод скрыт): ").strip()
     if not token:
