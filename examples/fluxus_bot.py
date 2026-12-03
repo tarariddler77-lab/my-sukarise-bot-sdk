@@ -88,7 +88,7 @@ DEFAULT_ROOM = ""
 DEFAULT_URL = "wss://production-portal-refb.sukarise.ru/web/botapi"
 DATA_FILE = Path(__file__).with_name("fluxus_data.json")
 
-BOT_NAME = "Fluxus"
+BOT_NAME = "tata"
 MSK = timezone(timedelta(hours=3))  # «сутки» для бонуса считаются по Москве
 
 START_SPARKS = 100  # искры новичка
@@ -195,18 +195,21 @@ REACTIONS: tuple[Reaction, ...] = ("heart", "clap", "wink", "wave", "thumbs")
 # --------------------------------------------------------------------------------------
 
 NEW_GREETINGS = (
-    "Добро пожаловать, {name}! Я {bot} - ведущий этой комнаты. Всё самое интересное: !help",
-    "О, новое лицо! Привет, {name}. Сыграем? !help покажет, во что тут можно играть.",
-    "{name}, добро пожаловать! Бонус новичка уже ждёт: напишите !daily.",
+
+NEW_GREETINGS = (
+    "خوش اومدی {name} ✨ امیدوارم اینجا بهت خوش بگذره!",
+    "{name} عزیز، ورودت مبارک! 🖤",
+    "به جمع ما خوش اومدی {name} 🌙",
 )
+
 BACK_GREETINGS = (
-    "С возвращением, {title} {name}! Это ваш {visit}-й визит.",
-    "{name} снова с нами! Визит номер {visit}, {title}.",
-    "Рад вас видеть, {name}! Визит {visit}, как время летит.",
+    "{name} دوباره دیدمت! خوش برگشتی 🖤",
+    "جای تو خالی بود {name} ✨",
 )
+
 OWNER_GREETINGS = (
-    "Хозяин комнаты на месте! Здравствуйте, {name}.",
-    "{name}, добро пожаловать домой! Комната в порядке, бот на посту.",
+    "صاحب خونه رسید! خوش اومدی {name} 👑",
+)
 )
 MENTION_REPLIES = (
     "Звали? Я тут. Команды: !help",
