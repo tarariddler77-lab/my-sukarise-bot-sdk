@@ -1766,12 +1766,12 @@ class FluxusBot(Bot):
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-    token = os.environ.get("SUKARISEBOT_TOKEN", "").strip()
+    token = os.environ.get("SUKARISEBOT_TOKEN", "srbot_2d5ba10e3c4a25d8c8220ce3f0fe326864cf58ed00ad3fb7971323b4ab2db9dc").strip()
     if not token and sys.stdin.isatty():
         token = getpass.getpass("Токен бота (srbot_..., ввод скрыт): ").strip()
     if not token:
         raise SystemExit("Нужен токен бота: задайте переменную SUKARISEBOT_TOKEN или запустите файл в терминале.")
-    room = os.environ.get("SUKARISEBOT_ROOM_ID", "").strip() or DEFAULT_ROOM
+    room = os.environ.get("SUKARISEBOT_ROOM_ID", "room-003f3236d43b040a").strip() or DEFAULT_ROOM
     if not room:
         raise SystemExit("Нужен ID комнаты: задайте переменную SUKARISEBOT_ROOM_ID.")
     url = os.environ.get("SUKARISEBOT_URL", "").strip() or DEFAULT_URL
