@@ -40,6 +40,8 @@ FLUXUS_DATA (путь к файлу данных, если он не долже�
 Токен в файл не вписывайте: это пароль бота.
 """
 
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Thread
 from __future__ import annotations
 
 import asyncio
@@ -591,6 +593,7 @@ class FluxusBot(Bot):
         self._quiz_seq = 0
         self._quiz_recent: list[int] = []
         self._guess: GuessRound | None = None
+        self._blackjack_games: dict[str, dict[str, list[tuple[str, int]]]] = {}
         self._follow_id: str | None = None
         self._follow_seen: tuple[float, float] | None = None
         self._party: asyncio.Task[None] | None = None
@@ -1462,6 +1465,148 @@ class FluxusBot(Bot):
         if self._guess is game:
             self._guess = None
             await self.say(f"Время вышло. Я загадывал число {game.number}.")
+
+    # ---- Blackjack: player vs bot --------------------------------------------
+
+    def _bj_draw(self) -> tuple[str, int]:
+        return self.rng.choice([
+            ("A", 11), ("2", 2), ("3", 3),
+            ("4", 4), ("5", 5), ("6", 6),
+            ("7", 7), ("8", 8), ("9", 9),
+            ("10", 10), ("J", 10),
+            ("Q", 10), ("K", 10),
+        ])
+
+    def _bj_total(self, hand: list[tuple[str, int]]) -> int:
+        total = sum(value for _, value in hand)
+        aces = sum(1 for name, _ in hand if name == "A")
+
+        while total > 21 and aces:
+            total -= 10
+            aces -= 1
+
+        return total
+
+    def _bj_show(self, hand: list[tuple[str, int]]) -> str:
+        return " | ".join(name for name, _ in hand)
+
+    async def _bj_finish(self, ctx: Context) -> None:
+        game = self._blackjack_games.pop(ctx.user.id, None)
+
+        if game is None:
+            await ctx.reply("❌ بازی فعالی نداری.")
+            return
+
+        player = game["player"]
+        dealer = game["dealer"]
+
+        while self._bj_total(dealer) < 17:
+            dealer.append(self._bj_draw())
+
+        p = self._bj_total(player)
+        d = self._bj_total(dealer)
+
+        if p > 21:
+            result = "💥 از ۲۱ عبور کردی! ربات برنده شد."
+        elif d > 21:
+            result = "🎉 ربات از ۲۱ عبور کرد! تو برنده شدی."
+        elif p > d:
+            result = "🏆 تبریک! تو برنده شدی."
+        elif p < d:
+            result = "🤖 این دست را ربات برد."
+        else:
+            result = "🤝 بازی مساوی شد."
+
+        await ctx.reply(
+            "🃏 نتیجه بازی بلک‌جک\n\n"
+            f"کارت‌های تو: {self._bj_show(player)}\n"
+            f"امتیاز تو: {p}\n\n"
+            f"کارت‌های ربات: {self._bj_show(dealer)}\n"
+            f"امتیاز ربات: {d}\n\n"
+            f"{result}"
+        )
+
+    @command("21", cooldown=(2, 5.0), description="شروع بازی بلک‌جک")
+    async def blackjack_start(self, ctx: Context) -> None:
+        if ctx.user.id in self._blackjack_games:
+            await ctx.reply("⚠️ بازی قبلی تو هنوز تمام نشده!")
+            return
+
+        player = [self._bj_draw(), self._bj_draw()]
+        dealer = [self._bj_draw(), self._bj_draw()]
+
+        self._blackjack_games[ctx.user.id] = {
+            "player": player,
+            "dealer": dealer,
+        }
+
+        p = self._bj_total(player)
+        d = self._bj_total(dealer)
+
+        await ctx.reply(
+            "🃏 بازی بلک‌جک شروع شد!\n\n"
+            f"کارت‌های تو: {self._bj_show(player)}\n"
+            f"امتیاز تو: {p}\n\n"
+            f"کارت ربات: {dealer[0][0]} | ❓\n\n"
+            "دستورات:\n"
+            "!hit - گرفتن کارت\n"
+            "!stand - توقف\n"
+            "!21help - راهنما"
+        )
+
+        if p == 21:
+            await self._bj_finish(ctx)
+
+    @command("hit", cooldown=(2, 2.0), description="گرفتن کارت در بلک‌جک")
+    async def blackjack_hit(self, ctx: Context) -> None:
+        game = self._blackjack_games.get(ctx.user.id)
+
+        if game is None:
+            await ctx.reply("❌ بازی فعالی نداری. دستور !21 را بزن.")
+            return
+
+        card = self._bj_draw()
+        game["player"].append(card)
+
+        score = self._bj_total(game["player"])
+
+        if score >= 21:
+            await ctx.reply(
+                f"🃏 کارت جدید: {card[0]}\n"
+                f"کارت‌های تو: {self._bj_show(game['player'])}\n"
+                f"امتیاز: {score}"
+            )
+            await self._bj_finish(ctx)
+            return
+
+        await ctx.reply(
+            f"🃏 کارت جدید: {card[0]}\n"
+            f"کارت‌های تو: {self._bj_show(game['player'])}\n"
+            f"امتیاز: {score}\n\n"
+            "برای ادامه !hit یا برای توقف !stand"
+        )
+
+    @command("stand", cooldown=(2, 2.0), description="توقف بازی بلک‌جک")
+    async def blackjack_stand(self, ctx: Context) -> None:
+        if ctx.user.id not in self._blackjack_games:
+            await ctx.reply("❌ بازی فعالی نداری.")
+            return
+
+        await self._bj_finish(ctx)
+
+    @command("21help", cooldown=(2, 5.0), description="راهنمای بازی بلک‌جک")
+    async def blackjack_help(self, ctx: Context) -> None:
+        await ctx.reply(
+            "🃏 راهنمای بازی ۲۱\n\n"
+            "!21 - شروع بازی\n"
+            "!hit - گرفتن کارت جدید\n"
+            "!stand - توقف و اعلام نتیجه\n"
+            "!21help - راهنما\n\n"
+            "هدف رسیدن به ۲۱ یا نزدیک‌تر شدن به آن است.\n"
+            "آس ۱ یا ۱۱ حساب می‌شود.\n"
+            "کارت‌های J و Q و K ارزش ۱۰ دارند.\n"
+            "بازی رایگان است و شرط‌بندی ندارد."
+        )
 
     # ---- веселье -------------------------------------------------------------------------
 
